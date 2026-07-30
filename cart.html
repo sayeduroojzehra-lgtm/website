@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Your Cart - Ladies Fashion Wear</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<style>
+body{
+    font-family: 'Segoe UI', sans-serif;
+    background:#f8f9fb;
+    padding:30px;
+}
+
+h2{
+    text-align:center;
+    margin-bottom:30px;
+}
+
+.cart-item{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    background:white;
+    padding:15px;
+    margin-bottom:20px;
+    border-radius:12px;
+    box-shadow:0 5px 15px rgba(0,0,0,0.1);
+}
+
+.cart-item img{
+    width:100px;
+    height:120px;
+    object-fit:cover;
+    border-radius:10px;
+}
+
+.details{
+    flex:1;
+    margin-left:20px;
+}
+
+.details h3{
+    margin:0;
+}
+
+.price{
+    font-weight:bold;
+    color:#ff4f95;
+}
+
+.quantity{
+    display:flex;
+    align-items:center;
+    gap:10px;
+    margin-top:10px;
+}
+
+.quantity button{
+    padding:5px 10px;
+    border:none;
+    background:#ff7eb3;
+    color:white;
+    border-radius:5px;
+    cursor:pointer;
+}
+
+.remove-btn{
+    background:#141e30;
+    padding:6px 12px;
+    color:white;
+    border:none;
+    border-radius:6px;
+    cursor:pointer;
+}
+
+.summary{
+    text-align:right;
+    margin-top:30px;
+    font-size:20px;
+    font-weight:bold;
+}
+
+.buy-btn{
+    display:block;
+    margin-left:auto;
+    margin-top:15px;
+    padding:10px 20px;
+    background:#ff7eb3;
+    color:white;
+    border:none;
+    border-radius:25px;
+    cursor:pointer;
+    font-size:16px;
+}
+
+.empty{
+    text-align:center;
+    font-size:18px;
+}
+</style>
+</head>
+
+<body>
+
+<h2>Your Shopping Cart</h2>
+
+<div id="cart-container"></div>
+
+<div class="summary" id="total"></div>
+<button class="buy-btn" onclick="buyNow()">Buy Now</button>
+
+<script>
+
+let products = [
+    {id:1,name:"Heavy Embroidery Suit",price:3500,image:"suit1.jpg"},
+    {id:2,name:"Chinon Silk Embroidery",price:5500,image:"suit2.jpg"},
+    {id:3,name:"Heavy Cotton Suit",price:2800,image:"suit3.jpg"},
+    {id:4,name:"Luxury Silk Suit",price:7500,image:"suit4.jpg"},
+    {id:5,name:"Wedding Formals",price:19000,image:"suit5.jpg"},
+    {id:6,name:"Chinon Festive Style Suit",price:7000,image:"suit6.jpg"},
+    {id:7,name:"Blended Kurti Suit",price:20829,image:"suit7.jpg"},
+    {id:8,name:"Designer Party Suit",price:7000,image:"suit8.jpg"}
+];
+
+let cart = JSON.parse(localStorage.getItem("cart")) || [];
+let container = document.getElementById("cart-container");
+
+let cartData = {};
+
+cart.forEach(id=>{
+    if(cartData[id]){
+        cartData[id]++;
+    } else{
+        cartData[id]=1;
+    }
+});
+
+function renderCart(){
+    container.innerHTML="";
+    let total=0;
+
+    if(Object.keys(cartData).length===0){
+        container.innerHTML="<p class='empty'>Your cart is empty</p>";
+        document.getElementById("total").innerText="";
+        return;
+    }
+
+    for(let id in cartData){
+        let product = products.find(p=>p.id==id);
+        let qty = cartData[id];
+        let itemTotal = product.price * qty;
+        total += itemTotal;
+
+        container.innerHTML += `
+        <div class="cart-item">
+            <img src="${product.image}">
+            <div class="details">
+                <h3>${product.name}</h3>
+                <p class="price">Rs ${product.price}</p>
+                <div class="quantity">
+                    <button onclick="changeQty(${id}, -1)">-</button>
+                    <span>${qty}</span>
+                    <button onclick="changeQty(${id}, 1)">+</button>
+                </div>
+            </div>
+            <div>
+                <p><strong>Rs ${itemTotal}</strong></p>
+                <button class="remove-btn" onclick="removeItem(${id})">Remove</button>
+            </div>
+        </div>
+        `;
+    }
+
+    document.getElementById("total").innerText="Total: Rs "+total;
+}
+
+function changeQty(id, change){
+    cartData[id]+=change;
+    if(cartData[id]<=0){
+        delete cartData[id];
+    }
+    updateStorage();
+}
+
+function removeItem(id){
+    delete cartData[id];
+    updateStorage();
+}
+
+function updateStorage(){
+    let newCart=[];
+    for(let id in cartData){
+        for(let i=0;i<cartData[id];i++){
+            newCart.push(parseInt(id));
+        }
+    }
+    localStorage.setItem("cart",JSON.stringify(newCart));
+    renderCart();
+}
+
+function buyNow(){
+    if(Object.keys(cartData).length===0){
+        alert("Your cart is empty!");
+        return;
+    }
+    alert("Order Placed Successfully 🎉");
+    localStorage.removeItem("cart");
+    cartData={};
+    renderCart();
+}
+
+renderCart();
+
+</script>
+
+</body>
+</html>

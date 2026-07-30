@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Ladies Fashion Wear</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<!-- Bootstrap 4 -->
+<link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css">
+<script src="https://ajax.googleapis.com/ajax/libs/jquery/3.5.1/jquery.min.js"></script>
+<script src="https://maxcdn.bootstrapcdn.com/bootstrap/4.5.2/js/bootstrap.min.js"></script>
+
+<style>
+body{margin:0;font-family:'Segoe UI',sans-serif;background:#f8f9fc;}
+
+#loginPage{
+height:100vh;
+display:flex;
+justify-content:center;
+align-items:center;
+background:linear-gradient(to right,#ffd1c1,#ffe4d6,#fff0eb);
+}
+
+.login-box{
+background:white;
+padding:45px;
+border-radius:12px;
+text-align:center;
+box-shadow:0 10px 30px rgba(0,0,0,0.2);
+}
+
+.login-box button{
+padding:12px 25px;
+background:#b08d57;
+color:white;
+border:none;
+font-size:16px;
+border-radius:30px;
+cursor:pointer;
+}
+
+#mainWebsite{display:none;}
+
+header{
+display:flex;
+justify-content:space-between;
+align-items:center;
+padding:15px 40px;
+background:#0f2027;
+color:white;
+}
+
+header input{
+width:40%;
+padding:8px 15px;
+border-radius:25px;
+border:none;
+}
+
+.cart{
+position:relative;
+cursor:pointer;
+font-size:18px;
+}
+
+.cart-count{
+position:absolute;
+top:-8px;
+right:-10px;
+background:#b08d57;
+color:white;
+border-radius:50%;
+padding:3px 8px;
+font-size:12px;
+font-weight:bold;
+}
+
+.banner{
+height:320px;
+background-image:url("banner.jpg");
+background-size:cover;
+background-position:center;
+display:flex;
+justify-content:center;
+align-items:center;
+color:white;
+font-size:34px;
+font-weight:bold;
+text-shadow:2px 2px 10px black;
+}
+
+.product-card{
+background:white;
+padding:20px;
+text-align:center;
+border-radius:15px;
+box-shadow:0 8px 20px rgba(0,0,0,0.08);
+transition:0.3s;
+cursor:pointer;
+}
+
+.product-card:hover{transform:translateY(-8px);}
+
+.product-card img{
+width:100%;
+height:230px;
+object-fit:cover;
+border-radius:10px;
+}
+
+.product-card p{color:#b08d57;font-weight:bold;}
+
+.product-card button{
+margin-top:10px;
+padding:8px 20px;
+background:#0f2027;
+color:white;
+border:none;
+border-radius:25px;
+cursor:pointer;
+}
+
+.modal-content{border-radius:15px;}
+
+#productDetail{
+display:none;
+padding:40px;
+}
+
+.detail-img{
+width:100%;
+max-height:400px;
+object-fit:cover;
+border-radius:15px;
+}
+</style>
+</head>
+
+<body>
+
+<div id="loginPage">
+<div class="login-box">
+<h2>Welcome to Ladies Fashion Wear</h2>
+<button onclick="signIn()">Shop Now</button>
+</div>
+</div>
+
+<div id="mainWebsite">
+
+<header>
+<h2>Ladies Fashion Wear</h2>
+<input type="text" placeholder="Search outfits...">
+<div class="cart" data-toggle="modal" data-target="#cartModal">
+🛒
+<span class="cart-count" id="cartCount">0</span>
+</div>
+</header>
+
+<section class="banner">
+Elegant Traditional Collection
+</section>
+
+<div id="productCarousel" class="carousel slide container mt-5" data-ride="carousel" data-interval="5000">
+<div class="carousel-inner" id="carouselContent"></div>
+
+<a class="carousel-control-prev" href="#productCarousel" role="button" data-slide="prev">
+<span class="carousel-control-prev-icon bg-dark p-3 rounded-circle"></span>
+</a>
+
+<a class="carousel-control-next" href="#productCarousel" role="button" data-slide="next">
+<span class="carousel-control-next-icon bg-dark p-3 rounded-circle"></span>
+</a>
+</div>
+
+<div id="productDetail" class="container">
+<button class="btn btn-dark mb-4" onclick="goBack()">← Back</button>
+<div class="row">
+<div class="col-md-6">
+<img id="detailImage" class="detail-img">
+</div>
+<div class="col-md-6">
+<h2 id="detailName"></h2>
+<h4 id="detailPrice" style="color:#b08d57;"></h4>
+<p id="detailDesc"></p>
+<button class="btn btn-dark mt-3" onclick="addToCart(currentProduct)">Add to Cart</button>
+</div>
+</div>
+</div>
+
+</div>
+
+<div class="modal fade" id="cartModal">
+<div class="modal-dialog">
+<div class="modal-content">
+<div class="modal-header">
+<h5>Your Cart</h5>
+<button type="button" class="close" data-dismiss="modal">&times;</button>
+</div>
+<div class="modal-body" id="cartItems"></div>
+</div>
+</div>
+</div>
+
+<script>
+
+function signIn(){
+document.getElementById("loginPage").style.display="none";
+document.getElementById("mainWebsite").style.display="block";
+}
+
+let currentProduct=null;
+let cart=[];
+
+let products=[
+{id:1,name:"Heavy Embroidery Suit",price:3500,image:"suit1.jpg",desc:"Premium heavy embroidery traditional suit."},
+{id:2,name:"Chinon Silk Embroidery",price:5500,image:"suit2.jpg",desc:"Elegant chinon silk festive wear."},
+{id:3,name:"Heavy Cotton Suit",price:2800,image:"suit3.jpg",desc:"Comfortable cotton traditional outfit."},
+{id:4,name:"Luxury Silk Suit",price:7500,image:"suit4.jpg",desc:"Luxury silk premium collection."},
+{id:5,name:"Wedding Formals",price:19000,image:"suit5.jpg",desc:"Exclusive wedding designer wear."},
+{id:6,name:"Festive Style Suit",price:7000,image:"suit6.jpg",desc:"Perfect for festive occasions."},
+{id:7,name:"Blended Kurti Suit",price:20829,image:"suit7.jpg",desc:"Modern blended traditional style."},
+{id:8,name:"Designer Traditional Suit",price:7000,image:"suit8.jpg",desc:"Designer handcrafted outfit."},
+{id:9,name:"Cotton Traditional Suit",price:2948,image:"suit9.jpg",desc:"Embroidered Cambric style."},
+{id:10,name:"Cotton Traditional Suit",price:1500,image:"suit10.jpg",desc:"Modern cotton suit."},
+{id:11,name:"designer formals",price:3000,image:"suit11.jpg",desc:"Modern party dress."},
+];
+let carouselContent=document.getElementById("carouselContent");
+
+let slides = Math.ceil(products.length / 3);
+
+for(let s=0; s<slides; s++){
+
+let active = s===0 ? "active" : "";
+let slide = `<div class="carousel-item ${active}">
+<div class="row justify-content-center">`;
+
+let start = s*3;
+let end = start+3;
+
+for(let j=start; j<end && j<products.length; j++){
+slide+=`
+<div class="col-md-4 mb-4">
+<div class="product-card" onclick="openDetail(${products[j].id})">
+<img src="${products[j].image}">
+<h5>${products[j].name}</h5>
+<p>Rs ${products[j].price}</p>
+<button type="button" onclick="event.stopPropagation(); addToCart(${products[j].id});">Add to Cart</button>
+</div>
+</div>`;
+}
+
+slide+=`</div></div>`;
+carouselContent.innerHTML+=slide;
+}
+
+function openDetail(id){
+currentProduct=id;
+let product=products.find(p=>p.id===id);
+document.getElementById("productCarousel").style.display="none";
+document.querySelector(".banner").style.display="none";
+document.getElementById("productDetail").style.display="block";
+document.getElementById("detailImage").src=product.image;
+document.getElementById("detailName").innerText=product.name;
+document.getElementById("detailPrice").innerText="Rs "+product.price;
+document.getElementById("detailDesc").innerText=product.desc;
+}
+
+function goBack(){
+document.getElementById("productDetail").style.display="none";
+document.getElementById("productCarousel").style.display="block";
+document.querySelector(".banner").style.display="flex";
+}
+
+function addToCart(id){
+let product=products.find(p=>p.id===id);
+let existing=cart.find(item=>item.id===id);
+
+if(existing){
+existing.quantity++;
+}else{
+cart.push({...product,quantity:1});
+}
+
+updateCart();
+}
+
+function updateCart(){
+let cartItems=document.getElementById("cartItems");
+cartItems.innerHTML="";
+let total=0;
+let count=0;
+
+cart.forEach(item=>{
+total+=item.price*item.quantity;
+count+=item.quantity;
+
+cartItems.innerHTML+=`
+<div class="d-flex justify-content-between align-items-center mb-3">
+<div>
+<h6>${item.name}</h6>
+<p>Rs ${item.price} × ${item.quantity}</p>
+</div>
+<div>
+<button class="btn btn-sm btn-dark" onclick="changeQty(${item.id},-1)">-</button>
+<button class="btn btn-sm btn-dark" onclick="changeQty(${item.id},1)">+</button>
+</div>
+</div>`;
+});
+
+if(cart.length>0){
+cartItems.innerHTML+=`
+<hr>
+<h5>Total: Rs ${total}</h5>
+<button class="btn btn-success btn-block mt-3" onclick="buyNow()">Buy Now</button>
+`;
+}else{
+cartItems.innerHTML="<p>Your cart is empty</p>";
+}
+
+document.getElementById("cartCount").innerText=count;
+}
+
+function changeQty(id,change){
+let item=cart.find(p=>p.id===id);
+item.quantity+=change;
+if(item.quantity<=0){
+cart=cart.filter(p=>p.id!==id);
+}
+updateCart();
+}
+
+function buyNow(){
+alert("Order Placed Successfully!");
+cart=[];
+updateCart();
+$('#cartModal').modal('hide');
+}
+
+</script>
+
+</body>
+</html>
